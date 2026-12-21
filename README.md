@@ -12,18 +12,10 @@
 </p>
 
 <p align="center">
-  <a href="assets/qwen3-1.7b_realtime.mp4"><img src="assets/qwen3-1.7b_realtime.gif" width="860" alt="Qwen3-1.7B on GSM8K: SAND on native MLX next to QuickSAND on the paged engine"></a>
+  <a href="assets/qwen3-1.7b_realtime.mp4"><img src="assets/qwen3-1.7b_realtime.gif" width="860" alt="Qwen3-1.7B on GSM8K: thinking-off and thinking-on next to QuickSAND, on an easy and a hard question"></a>
 </p>
 
-<!--
-  AUTHOR NOTE (inline video player): GitHub does not play an MP4 that lives in the repository. To get an inline
-  player, open this README in GitHub's web editor, drag assets/qwen3-1.7b_realtime.mp4 into the edit box, wait for the
-  upload, and paste the resulting https://github.com/user-attachments/assets/... URL on its own line directly below
-  this comment (blank line above and below, no Markdown around it). The GIF above can then stay as the fallback or
-  be removed. A lighter GIF for social cards is assets/qwen3-1.7b_teaser.gif (768 x 432, 2.1 MB).
--->
-
-<p align="center"><i>SAND on native MLX vs QuickSAND, decoding side by side at 2x speed. Click the GIF for the MP4.</i></p>
+<p align="center"><i>Qwen3-1.7B with thinking-off or thinking-on (left) vs QuickSAND (right), on an easy and a hard GSM8K question, at 2x speed. Click the GIF for the MP4.</i></p>
 
 ## What SAND is
 

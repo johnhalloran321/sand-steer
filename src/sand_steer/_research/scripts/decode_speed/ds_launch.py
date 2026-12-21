@@ -132,7 +132,7 @@ def main(argv=None) -> int:
             if pb:
                 print(f"DS_FALLBACK {a.stage} {a.model}: {prof[0]} not applied ({pb[0]})", flush=True)
                 # rev 14: a switch named in DS_SPEEDUPS that its gate refuses is LOUD (stdout + logs/stage_gate.log);
-                # DS_STRICT=1 stops instead (rc 3) so the orchestrator can choose not to run slow
+                # DS_STRICT=1 stops instead (rc 3) so the caller can choose not to run slow
                 loud_fallback(a.stage, a.model, prof[0], pb[0])
                 if os.environ.get("DS_STRICT") == "1":
                     print(f"DS_STRICT_STOP {a.stage} {a.model}: {prof[0]} refused by its gate; not falling back", flush=True)

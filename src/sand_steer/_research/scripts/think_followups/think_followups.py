@@ -817,7 +817,7 @@ def load_pw_rows(run: Run) -> List[dict]:
     a = run.a
     p = os.path.join(run.src.out, a.pw_tf_dir, "main.jsonl")
     if not os.path.exists(p):
-        fail(f"item 2b: {p} missing (the orchestrator's fit-split think_tf pass; --pw-tf-dir)")
+        fail(f"item 2b: {p} missing (the fit-split think_tf pass; --pw-tf-dir)")
     rows, hdr = [], None
     for line in open(p):
         if not line.strip():
