@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sand-steer"
+version = "0.2.0"
+description = "SAND (Steerable Activation Nudge Decoding) and the weight-space programming baselines of the SAND paper, on MLX"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "John T. Halloran", email = "halloj3@uw.edu" }]
+license = "EPL-2.0"
+license-files = ["LICENSE", "NOTICE"]
+# Vendored third-party code keeps its own terms (NOTICE).
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "huggingface_hub>=0.24",
+    "tqdm",
+    "pandas",
+]
+
+[project.urls]
+Homepage = "https://github.com/johnhalloran321/sand-steer"
+Repository = "https://github.com/johnhalloran321/sand-steer"
+
+
+[project.optional-dependencies]
+mlx = ["mlx==0.32.4", "mlx-vlm==0.8.0", "transformers>=4.46"]
+jlens = ["torch>=2.2"]
+ui = ["streamlit>=1.30"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+sand-data = "sand_steer.cli.main:data_main"
+sand-train = "sand_steer.cli.main:train_main"
+sand-validate = "sand_steer.cli.main:validate_main"
+sand-test = "sand_steer.cli.main:test_main"
+sand-eval-math500 = "sand_steer.cli.main:math500_main"
+sand-jlens = "sand_steer.cli.main:jlens_main"
+sand-methods = "sand_steer.cli.main:methods_main"
+sand-chat = "sand_steer.cli.main:chat_main"
+sand-speed = "sand_steer.cli.main:speed_main"
+sand-loopfix = "sand_steer.cli.main:loopfix_main"
+sand-paged35 = "sand_steer.cli.main:paged35_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# the vendored research tree is not a package hierarchy (verbatim layout): ship its files as package data
+sand_steer = ["_research/scripts/*/*.py", "_research/scripts/*/LICENSE.*", "_research/src/steering/*.py",
+              "_research/src/steering/backends/*.py", "chat/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

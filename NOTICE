@@ -1,0 +1,42 @@
+sand_steer
+Copyright (c) 2026 John T. Halloran (halloj3@uw.edu)
+Licensed under the Eclipse Public License 2.0 (EPL-2.0); see LICENSE.
+
+This distribution contains or derives from the following third-party works. Each keeps its own license; the notices
+below are reproduced as those licenses require. All of them are compatible with distribution under EPL-2.0 (MIT is a
+permissive license whose only condition, keeping the notice, is met here).
+
+1. Hendrycks MATH answer-equivalence checker (MIT License)
+   File: src/sand_steer/_research/scripts/sand_math500/hendrycks_math_equivalence.py (vendored unmodified below its
+   "---- upstream ----" line; the full MIT notice is in the file header).
+   Source: https://github.com/hendrycks/math, modeling/math_equivalence.py, commit 940d1bf8d976b7e2afa9059a52350ffcdc880c1c.
+   Copyright (c) 2021 Dan Hendrycks.
+
+2. Nathan Barry, weight-space-lp (MIT License)
+   Files: src/sand_steer/_research/scripts/think_edit/te_core.py (pdhg / lp_fit_barry: a numpy re-implementation of
+   src/wslp/lp.py; the full MIT notice is reproduced in the file next to that code), te_noise_reg.py (pdhg_robust, a
+   modification of that port), te_lp_mlx.py (an MLX port of the same solvers).
+   File: src/sand_steer/_research/scripts/loopfix_08b/lf_wslp.py (the model-free parts of src/wslp/loops.py,
+   collect.py, acts.py and lp.py, vendored from https://github.com/nathanrs/weight-space-lp with the changes marked
+   "# LF:" in the file; the full MIT license text is in LICENSE.weight-space-lp next to it). Upstream commit: see the
+   file header.
+   Copyright (c) 2026 Nathan Barry.
+
+3. mlx-vlm (MIT License)
+   src/sand_steer/_research/scripts/branch_compare/bc_mlx.py re-implements mlx-vlm's sampler composition
+   (sample_utils.apply_top_p / top-k / categorical) with per-row keys, and bc_core.key_seed applies mlx-vlm's
+   ar._position_seed mixing. mlx-vlm is a run-time dependency and is not redistributed. Copyright (c) Prince Canuma
+   and contributors.
+
+Data and models fetched at run time (not redistributed):
+   * Neuronpedia pre-fitted Jacobian lens for Qwen3-1.7B (Apache-2.0), huggingface.co/neuronpedia/jacobian-lens,
+     commit d2527c3cdbaa60dd4b65cbca1604921f044e989a (Gurnee et al., 2026), via `sand-jlens`.
+   * GSM8K (openai/gsm8k, MIT), MATH-500 (HuggingFaceH4/MATH-500), Hendrycks MATH (EleutherAI/hendrycks_math, MIT),
+     via `sand-data`.
+   * Model checkpoints (Qwen3 and Qwen3.5: Apache-2.0; MiniCPM5: see its model card) via the Hugging Face Hub.
+   * The released Qwen3.5-0.8B weight edit of Takehi, Teoh, Zhang and Khattab (2026), "Sparks of Weight-Space
+     Programming" (Apache-2.0), huggingface.co/RikiyaT/Qwen3.5-0.8B-weight-space-programming. `sand-loopfix --step
+     onboard` reads the two edited tensors (the MLP down-projections of layers 15 and 19) over HTTP at a pinned
+     revision, checks their sha256 against the model card and writes them to the work directory. No weight of that
+     model or of its base (Qwen/Qwen3.5-0.8B, Apache-2.0) is stored in this repository. The pinned revisions and
+     sha256 values are constants in src/sand_steer/_research/scripts/loopfix_08b/lf_astra.py.

@@ -1,0 +1,8 @@
+# sdist contents: the package, tests, driver scripts, docs and assets only
+prune .backup_*
+prune outputs
+prune artifacts
+prune data
+prune logs
+global-exclude __pycache__ *.py[cod] .DS_Store
+global-exclude *.pre_*

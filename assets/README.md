@@ -1,0 +1,24 @@
+# assets
+
+Demo recording (Qwen3-1.7B on GSM8K: thinking-on on the padded engine next to QuickSAND on the paged engine):
+
+| file | description |
+|---|---|
+| `qwen3-1.7b_realtime.gif` | 1280 x 720, shown at the top of the repository README |
+| `qwen3-1.7b_realtime.mp4` | the same recording as H.264 video (the README's GIF links to it) |
+| `qwen3-1.7b_teaser.gif` | 768 x 432 short cut |
+
+Pixel-art logos (PNG, with the SVG source of each). `logo_dune_sand` is the main logo, used at the top of the
+repository README; the others are kept for future documentation pages.
+
+| file (.png / .svg) | description |
+|---|---|
+| `logo_dune_sand` | **main logo**: dune, sand variant |
+| `logo` | hourglass |
+| `logo_dune` | dune |
+| `logo_beach` | beach |
+| `logo_castle` | sand castle |
+| `logo_shells` | shells |
+| `logo_beach_sand` | beach, sand variant |
+| `logo_castle_sand` | sand castle, sand variant |
+| `logo_shells_sand` | shells, sand variant |

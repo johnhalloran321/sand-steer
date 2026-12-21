@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.DS_Store
+# run outputs never belong in the repository
+outputs/
+artifacts/
+data/
+logs/
+*.jsonl
+*.npz
+*.npy
+*.safetensors
+*.pt
+*.parquet
+.env
+# local backups made while editing
+.backup_*/
+# backups made while editing
+*.pre_*
