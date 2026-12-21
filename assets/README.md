@@ -4,7 +4,8 @@ Demo recording (Qwen3-1.7B on GSM8K: thinking-on on the padded engine next to Qu
 
 | file | description |
 |---|---|
-| `qwen3-1.7b_realtime.gif` | 1280 x 720, shown at the top of the repository README |
+| `qwen3-1.7b_realtime.gif` | 1280 x 720, shown at the top of the repository README (light mode) |
+| `qwen3-1.7b_realtime_dark.gif` | the same recording in the dark theme, shown in dark mode |
 | `qwen3-1.7b_realtime.mp4` | the same recording as H.264 video (the README's GIF links to it) |
 | `qwen3-1.7b_teaser.gif` | 768 x 432 short cut |
 

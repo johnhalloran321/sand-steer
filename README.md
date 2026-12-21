@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="assets/qwen3-1.7b_realtime.mp4"><img src="assets/qwen3-1.7b_realtime.gif" width="860" alt="Qwen3-1.7B on GSM8K: thinking-off and thinking-on next to QuickSAND, on an easy and a hard question"></a>
+  <a href="assets/qwen3-1.7b_realtime.mp4"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/qwen3-1.7b_realtime_dark.gif"><img src="assets/qwen3-1.7b_realtime.gif" width="860" alt="Qwen3-1.7B on GSM8K: thinking-off and thinking-on next to QuickSAND, on an easy and a hard question"></picture></a>
 </p>
 
 <p align="center"><i>Qwen3-1.7B with thinking-off or thinking-on (left) vs QuickSAND (right), on an easy and a hard GSM8K question, at 2x speed. Click the GIF for the MP4.</i></p>
