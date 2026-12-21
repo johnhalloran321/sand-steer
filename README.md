@@ -582,8 +582,8 @@ is edited thinking-on.
 
 ```bibtex
 @misc{halloran2026sand,
-  title  = {Weight-Space Programming Does Not Close the Thinking Gap Alone: Near Thinking-On Performance With
-            Fewer Tokens Using Steerable Activation Nudge Decoding},
+  title  = {Weight-Space Programming Doesn't Replace Thinking, But It Can Decide When to Think: Steerable
+            Activation Nudge Decoding},
   author = {Halloran, John T.},
   year   = {2026},
   howpublished = {\url{https://github.com/johnhalloran321/sand-steer}}
