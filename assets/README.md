@@ -8,8 +8,19 @@ Demo recording (Qwen3-1.7B on GSM8K: thinking-on on the padded engine next to Qu
 | `qwen3-1.7b_realtime.mp4` | the same recording as H.264 video (the README's GIF links to it) |
 | `qwen3-1.7b_teaser.gif` | 768 x 432 short cut |
 
-Pixel-art logos (PNG, with the SVG source of each). `logo_dune_sand` is the main logo, used at the top of the
-repository README; the others are kept for future documentation pages.
+README banner and overview figure, each in a light and a dark variant (the README picks one with
+`prefers-color-scheme`). The generators are in `figures/`: `figures/banner/banner.py` for the banner and
+`figures/sand_overview/build.sh readme` for the overview figure.
+
+| file | description |
+|---|---|
+| `sand_banner_light.png` | 1600 x 400 banner (logo, name, tagline) shown at the top of the repository README |
+| `sand_banner_dark.png` | the same banner for dark mode |
+| `sand_overview_light.png` | the paper's Figure 1 (variant B) on a rounded sand-colored background, under "What SAND is" |
+| `sand_overview_dark.png` | the same figure recolored for dark mode |
+
+Pixel-art logos (PNG, with the SVG source of each). `logo_dune_sand` is the main logo, drawn into the README
+banner; the others are kept for future documentation pages.
 
 | file (.png / .svg) | description |
 |---|---|

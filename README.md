@@ -1,8 +1,9 @@
-<p align="center"><img src="assets/logo_dune_sand.png" width="320" alt="sand_steer logo"></p>
-
-<h1 align="center">sand_steer</h1>
-
-<p align="center"><b>Thinking-on accuracy from thinking-off drafts: Steerable Activation Nudge Decoding (SAND) on Apple Silicon.</b></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/sand_banner_dark.png">
+    <img src="assets/sand_banner_light.png" alt="SAND: Thinking-on accuracy from thinking-off drafts" width="860">
+  </picture>
+</p>
 
 <p align="center">
   <img alt="License: EPL-2.0" src="https://img.shields.io/badge/license-EPL--2.0-blue">
@@ -19,7 +20,12 @@
 
 ## What SAND is
 
-<p align="center"><img src="assets/sand_overview.png" width="860" alt="Overview of SAND. Panel (a), the thinking nudge: a vector pointing from thinking-off to thinking-on activations, added at layer L at the answer-start token. Panel (b), SAND decoding: for an easy question, the plain and the nudged thinking-off drafts give the same answer, which is returned while thinking is skipped; for a hard question, the two drafts disagree and thinking-on answers instead."></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/sand_overview_dark.png">
+    <img src="assets/sand_overview_light.png" width="860" alt="Overview of SAND. Panel (a), the thinking nudge: a vector pointing from thinking-off to thinking-on activations, added at layer L at the answer-start token. Panel (b), SAND decoding: for an easy question, the plain and the nudged thinking-off drafts give the same answer, which is returned while thinking is skipped; for a hard question, the two drafts disagree and thinking-on answers instead.">
+  </picture>
+</p>
 
 <p align="center"><i>SAND thinks only when a plain and a nudged thinking-off draft disagree; otherwise it answers from the drafts and skips thinking.</i></p>
 
@@ -38,12 +44,12 @@ the mean number of generated tokens per question.
 
 | Model | Thinking-off | Thinking-on | SAND | SAND tokens vs thinking-on |
 |---|---|---|---|---|
-| Qwen3-1.7B | 83.0% | 91.0% | 89.7% | 1,336 vs 2,236 (60%) |
+| Qwen3-1.7B | 83.0% | 90.7% | 89.7% | 1,336 vs 2,269 (59%) |
 | Qwen3-0.6B | 59.0% | 79.0% | 78.0% | 1,609 vs 1,783 (90%) |
 | Qwen3.5-0.8B + Astra weight edit | 56.0% (base) | 69.0% (edited) | **72.3%** | 10,463 vs 12,525 (83.5%) |
 | MiniCPM5-1B | 65.0% | 83.7% | 82.3% | 2,495 vs 2,440 (102%) |
 
-* **Qwen3-1.7B**: SAND nearly matches thinking-on at 60% of its tokens, recovering 6.7 of the 8.0-point thinking gap.
+* **Qwen3-1.7B**: SAND nearly matches thinking-on at 59% of its tokens, recovering 6.7 of the 7.7-point thinking gap.
 * **Qwen3-0.6B**: SAND is one point below thinking-on. However, its drafts disagree far more often, so that SAND saves
   only 10% of thinking-on's tokens.
 * **Qwen3.5-0.8B**: base thinking-on loops, i.e., 83.3% of its generations hit the 32,768-token cap, and only 15.7% of
@@ -474,7 +480,7 @@ src/sand_steer/
   _research/         the research code, vendored in its original layout (scripts/<stage>/, src/steering/)
 script/              reproduction scripts (run_sand, run_table3, run_speed, run_math500, run_loopfix_08b, run_paged35_check)
 tests/               CPU tests (tiny random models); tests/research/ = the research stages' own tests
-assets/              logos and the demo recording
+assets/              logos, the README banner and overview figure (light and dark), the demo recording
 ```
 
 <details>
@@ -565,7 +571,7 @@ is edited thinking-on.
 
 | Benchmark | Model | SAND vs thinking-on | 95% interval | Fire rate |
 |---|---|---|---|---|
-| GSM8K | Qwen3-1.7B | -1.3 | [-4.3, +1.7] | 19.7% |
+| GSM8K | Qwen3-1.7B | -1.0 | [-3.7, +1.7] | 19.7% |
 | GSM8K | Qwen3-0.6B | -1.0 | [-3.0, +1.0] | 47.0% |
 | GSM8K | Qwen3.5-0.8B + Astra weight edit | +3.3 | [+0.7, +6.3] | 53.3% |
 | MATH-500 levels 1-4 | Qwen3-1.7B | +0.5 | [-2.3, +3.3] | 26.3% |

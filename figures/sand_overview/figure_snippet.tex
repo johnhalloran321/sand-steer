@@ -1,0 +1,40 @@
+% ---------------------------------------------------------------------------
+% SAND overview figure: how to include it.
+% Simplest: compile variantA.tex / variantB.tex once (pdflatex) and include the PDF;
+% fonts are embedded Libertine/newtxmath, matching a paper that loads
+%   \usepackage[tt=false,type1=true]{libertine}  \usepackage[libertine]{newtxmath}
+% Both PDFs are about 6.6in wide: use figure* in a two-column layout, figure otherwise.
+% Colors (Okabe--Ito): thinking-off = #0072B2, nudge = #009E73, thinking-on = #D55E00.
+% ---------------------------------------------------------------------------
+
+% ---- Variant A (flow: prefill -> two drafts -> agree? -> answer / think) ----
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/sand_overview_A.pdf}% = variantA.pdf
+  \caption{\textbf{SAND Thinks Only When Two Cheap Drafts Disagree:}
+    from one shared prompt prefill, SAND decodes a plain thinking-off draft and a draft
+    nudged once by $v_{\mathrm{nudge}}$ at layer $L$ of the answer-start token, returns their
+    answer when the two agree, and falls back to thinking-on only when they disagree.
+    On GSM8K with Qwen3-1.7B, thinking-on is used on 19.7\% of questions, giving 89.7\%
+    accuracy (thinking-on: 91.0\%) with about 60\% of thinking-on's tokens.}
+  \label{fig:sand}
+\end{figure*}
+
+% ---- Variant B ((a) the nudge, (b) lockstep timelines, easy vs hard) ----
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/sand_overview_B.pdf}% = variantB.pdf
+  \caption{\textbf{A Single Nudge Flags the Questions That Need Thinking:}
+    (a) the thinking nudge $v_{\mathrm{nudge}}$ is the difference of mean thinking-on and
+    thinking-off activations on hard questions, added once at layer $L$ of the answer-start
+    token; (b) SAND decodes a plain and a nudged thinking-off draft in lockstep with a
+    speculatively started thinking-on row, stopping the latter when the drafts agree (easy)
+    and returning its answer when they disagree (hard).}
+  \label{fig:sand}
+\end{figure*}
+
+% Alternative to \includegraphics: paste the tikzpicture from variantX.tex into the paper,
+% copy the color/macro definitions from its preamble, and add
+%   \usepackage{tikz,pifont}
+%   \usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing,decorations.pathmorphing}
+% (\tokrow, \layers, \vn, \yes, \no and the tikz styles are defined in the preamble).

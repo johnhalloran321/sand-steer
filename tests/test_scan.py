@@ -10,8 +10,9 @@ DATA_EXT = (".jsonl", ".npz", ".npy", ".pt", ".pth", ".bin", ".safetensors", ".p
             ".pickle", ".h5", ".arrow", ".gguf", ".json")
 LOGOS = ("logo", "logo_dune", "logo_beach", "logo_castle", "logo_shells", "logo_beach_sand", "logo_castle_sand",
          "logo_shells_sand", "logo_dune_sand")
-DEMO = ("qwen3-1.7b_realtime.mp4", "qwen3-1.7b_realtime.gif", "qwen3-1.7b_teaser.gif",
-        "sand_overview.png")   # README demo recording + overview figure
+DEMO = ("qwen3-1.7b_realtime.mp4", "qwen3-1.7b_realtime.gif", "qwen3-1.7b_teaser.gif",   # README demo recording
+        "sand_banner_light.png", "sand_banner_dark.png",                                    # README banner
+        "sand_overview_light.png", "sand_overview_dark.png")                                # README overview figure
 ALLOWED_ASSETS = {f"assets/{n}.{e}" for n in LOGOS for e in ("png", "svg")} | {"assets/README.md"} | {
     "assets/demo/README.md", "assets/demo/sand_chat.gif"} | {f"assets/{n}" for n in DEMO}
 ALLOWED_DATA = set()

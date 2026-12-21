@@ -1,0 +1,4 @@
+% README variant of the overview figure: a rounded background panel behind the whole picture.
+% Appended after preamble.tex by build.sh; expects the color bgc to be defined (light F5F0E4, dark 221E1A).
+\usetikzlibrary{backgrounds}
+\tikzset{every picture/.append style={show background rectangle,inner frame xsep=14pt,inner frame ysep=12pt,background rectangle/.style={fill=bgc,draw=none,rounded corners=12pt}}}

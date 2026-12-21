@@ -1,0 +1,36 @@
+\usepackage[T1]{fontenc}
+\usepackage[tt=false,type1=true]{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage{pifont}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing,decorations.pathmorphing}
+% Okabe--Ito colorblind-safe palette
+\definecolor{offc}{HTML}{0072B2}  % thinking-off (blue)
+\definecolor{nudc}{HTML}{009E73}  % nudge (bluish green)
+\definecolor{onc}{HTML}{D55E00}   % thinking-on (vermillion)
+\definecolor{inkc}{HTML}{333333}
+\definecolor{prc}{HTML}{B8B8B8}   % prompt tokens
+\newcommand{\vn}{v_{\mathrm{nudge}}}
+\newcommand{\yes}{{\ding{51}}}
+\newcommand{\no}{{\ding{55}}}
+\def\tw{0.25}\def\tg{0.06}\def\th{0.24}
+% \tokrow{x}{y}{n}{style}: n token squares from x, centred on y
+\newcommand{\tokrow}[4]{%
+  \foreach \i in {1,...,#3}{%
+    \path[#4,rounded corners=0.8pt] ({#1+(\i-1)*\tw},{#2-\th/2}) rectangle ++({\tw-\tg},\th);}}
+% \layers{x}{y}{Lstyle}: answer-start token drawn as a 4-layer column; layer L = 2nd from top
+\newcommand{\layers}[3]{%
+  \foreach \k in {0,1,2,3}{%
+    \ifnum\k=1 \def\ls{#3}\else\def\ls{}\fi
+    \path[draw=inkc!70,fill=white,line width=0.5pt,rounded corners=0.6pt]
+      ({#1},{#2+0.25-\k*0.14-0.10}) rectangle ++(0.34,0.10);
+    \ifnum\k=1 \path[#3,rounded corners=0.6pt,line width=0.5pt]
+      ({#1},{#2+0.25-\k*0.14-0.10}) rectangle ++(0.34,0.10);\fi}}
+\tikzset{
+  >={Stealth[length=4.4pt,width=3.8pt]},
+  flow/.style={->,line width=0.8pt,inkc},
+  chip/.style={draw=#1,fill=#1!12,rounded corners=2pt,line width=0.8pt,
+               minimum height=0.44cm,minimum width=0.6cm,inner sep=1.5pt,font=\small},
+  lab/.style={font=\footnotesize,text=inkc},
+  note/.style={font=\footnotesize\itshape,text=inkc!75},
+}

@@ -1,0 +1,62 @@
+% SAND overview figure, variant A: left-to-right flow with two outcome lanes.
+% Compile: pdflatex variantA.tex   (standalone; fonts match a Libertine paper)
+\documentclass[border=2pt]{standalone}
+%%PREAMBLE%%
+\begin{document}
+\begin{tikzpicture}[line cap=round]
+\def\yN{0.95}\def\yP{-0.95}
+
+% ---- question + shared prefill ------------------------------------------
+\node[draw=inkc,rounded corners=3pt,line width=0.7pt,minimum height=0.62cm,
+      inner xsep=4pt,font=\small] (q) at (0.62,0) {Question};
+\draw[flow] (q.east) -- (1.62,0);
+\tokrow{1.72}{0}{5}{fill=prc}
+\draw[decorate,decoration={brace,amplitude=3pt},inkc!70,line width=0.5pt]
+  (1.72,0.2) -- (2.91,0.2) node[midway,above=2pt,lab]{shared prefill};
+
+% ---- fork into the two thinking-off drafts --------------------------------
+\draw[flow] (2.98,0) -- (3.22,0) |- (3.62,\yN-0.19);
+\draw[flow] (3.22,0) |- (3.62,\yP-0.19);
+
+% nudged draft (top): answer-start token, nudge added at layer L
+\layers{3.66}{\yN}{fill=nudc,draw=nudc}
+\node[font=\small,text=nudc] (vn) at (3.05,\yN+0.72) {$+\,\vn$};
+\draw[->,line width=1pt,nudc] (vn.south) ++(0.32,0.02) -- (3.42,\yN+0.08) -- (3.64,\yN+0.08);
+\tokrow{4.12}{\yN}{6}{fill=nudc}
+\node[lab,text=nudc,anchor=south west] at (4.06,\yN+0.15) {nudged draft};
+\node[chip=nudc] (aN) at (6.0,\yN) {$a'$};
+
+% plain draft (bottom)
+\layers{3.66}{\yP}{}
+\tokrow{4.12}{\yP}{6}{fill=offc}
+\node[lab,text=offc,anchor=north west] at (4.06,\yP-0.15) {plain draft};
+\node[chip=offc] (aP) at (6.0,\yP) {$a$};
+
+\node[note,anchor=north] at (4.84,\yP-0.47) {thinking-off, $\approx$\,0.3k tokens each};
+
+% ---- agreement check -------------------------------------------------------
+\node[circle,draw=inkc,line width=0.8pt,fill=white,inner sep=0.5pt,minimum size=0.62cm,
+      font=\small] (cmp) at (7.05,0) {$a\!\overset{?}{=}\!a'$};
+\draw[line width=0.8pt,inkc] (aN.east) -| (cmp.north);
+\draw[line width=0.8pt,inkc] (aP.east) -| (cmp.south);
+
+% ---- outcome lanes ---------------------------------------------------------
+% agree: return the draft answer, thinking skipped
+\draw[flow] (cmp.east) -- (7.75,0) |- (9.25,\yN)
+  node[pos=0.75,above,lab]{\yes\ agree \textcolor{inkc!70}{(80\%)}};
+\node[chip=inkc,fill=white] (outA) at (9.66,\yN) {$a$};
+\draw[onc!70,dashed,line width=0.6pt,rounded corners=2pt]
+  (10.2,\yN-0.15) rectangle (15.85,\yN+0.15);
+\node[font=\footnotesize\itshape,text=onc!85!black,fill=white,inner xsep=3pt] at (13.0,\yN) {thinking skipped};
+
+% disagree: fall back to thinking-on
+\draw[flow] (7.75,0) |- (9.25,\yP)
+  node[pos=0.75,below,lab]{\no\ disagree \textcolor{inkc!70}{(20\%)}};
+\tokrow{9.35}{\yP}{11}{fill=onc}
+\draw[onc,line width=0.9pt,decorate,decoration={zigzag,amplitude=1.6pt,segment length=3pt}]
+  (12.12,\yP) -- (12.82,\yP);
+\tokrow{12.9}{\yP}{11}{fill=onc}
+\node[lab,text=onc,anchor=south east] at (15.66,\yP+0.15) {thinking-on, $\approx$\,2.2k tokens};
+\node[chip=onc] (outB) at (16.1,\yP) {$a_{\mathrm{on}}$};
+\end{tikzpicture}
+\end{document}

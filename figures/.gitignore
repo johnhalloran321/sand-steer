@@ -1,0 +1,7 @@
+# build outputs of the figure generators (sand_overview/build.sh, banner/banner.py)
+*.pdf
+*.png
+*.log
+*.aux
+sand_overview/sand_overview_light.tex
+sand_overview/sand_overview_dark.tex
