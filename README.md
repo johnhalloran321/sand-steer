@@ -640,13 +640,3 @@ the models and data fetched at run time keep theirs; both are listed in [NOTICE]
 * Kwon et al.: PagedAttention, which the paged KV cache, block tables, and copy-on-write prefixes follow.
 * Neuronpedia (Gurnee et al., 2026): the pre-fitted Jacobian lens for Qwen3-1.7B. Dan Hendrycks: the MATH
   answer-equivalence checker (MIT).
-
-## Not verified here
-
-No real model was loaded and no GPU run was made while packaging. All tests use tiny random models on the CPU, where
-the paged engines run the reference attention: the Metal kernels themselves (bf16 paged, v3a / v3b, GQA-8, and the
-Qwen3.5 D 256 kernel) and their speed were verified only in the research runs on the M2 Pro, not by this package's
-tests. The Qwen3.5-0.8B commands (`sand-loopfix`, `sand-paged35`, and their two scripts) were exercised as dry runs
-and with stub commands only: the packaged path (work-directory paths, the in-process preparation) has not decoded a
-real model. Memory-fit sizing uses the footprint model fitted on that machine; on other machines, check the first
-run's peak memory (`mx_peak_gib` in the results) and set `--mem-line-gib` if needed.
