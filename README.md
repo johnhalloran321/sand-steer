@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <a href="https://arxiv.org/abs/2612.35187"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.35187-b31b1b?logo=arxiv&logoColor=white"></a>
   <img alt="License: EPL-2.0" src="https://img.shields.io/badge/license-EPL--2.0-blue">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-M--series-000000?logo=apple&logoColor=white">
@@ -35,7 +36,7 @@ plain one and one with a gentle *thinking nudge* (a vector added once at the ans
 answer when the two agree. When they disagree, or a draft has no extractable answer, a thinking-on row answers
 instead. SAND needs no gradient-based training or weight changes; the nudge is a closed-form difference of means over
 a small labelled fit set. This package also ships the 22 scripted weight-space programming (WSP) baselines of the
-paper's Table 3 and the paper's optimized batched decoder (QuickSAND).
+[paper](https://arxiv.org/abs/2612.35187)'s Table 3 and the paper's optimized batched decoder (QuickSAND).
 
 ## Key results
 
@@ -613,11 +614,14 @@ is edited thinking-on.
 
 ```bibtex
 @misc{halloran2026sand,
-  title  = {Weight-Space Programming Doesn't Replace Thinking, But It Can Decide When to Think: Steerable
-            Activation Nudge Decoding},
-  author = {Halloran, John T.},
-  year   = {2026},
-  howpublished = {\url{https://github.com/johnhalloran321/sand-steer}}
+  title         = {Weight-Space Programming Doesn't Replace Thinking, But It Can Decide When to Think: Steerable
+                   Activation Nudge Decoding},
+  author        = {Halloran, John T.},
+  year          = {2026},
+  eprint        = {2612.35187},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2612.35187}
 }
 ```
 
