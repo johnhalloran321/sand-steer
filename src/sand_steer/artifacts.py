@@ -66,6 +66,22 @@ def load_nudge(path: str, model: Optional[str] = None) -> dict:
     return dict(man, vector=v)
 
 
+HUB_FILES = ["nudge.npz", "manifest.json"]
+
+
+def fetch_hub_nudge(repo_id: str, model: str, revision: Optional[str] = None) -> str:
+    """Download a released nudge (a Hugging Face model repo holding nudge.npz + manifest.json, e.g.
+    sand-steer/qwen3-1.7b-sand-nudge) and check it (format, vec_sha, model) before any model loads; returns the
+    local artifact directory."""
+    from huggingface_hub import snapshot_download
+    path = snapshot_download(repo_id=repo_id, revision=revision, allow_patterns=list(HUB_FILES))
+    for f in HUB_FILES:
+        if not os.path.exists(os.path.join(path, f)):
+            raise SystemExit(f"SAND_FAIL {repo_id}: no {f} in the repo")
+    load_nudge(path, model=model)
+    return path
+
+
 def zero_nudge(model: str, layer: int, hidden: int) -> dict:
     """The plain second sample (v = 0): SAND's nudge ablation (sm_core.PLAIN)."""
     return dict(format=FORMAT, model=model, layer=int(layer), strength="0", alpha=0.0,

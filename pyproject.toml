@@ -50,7 +50,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 # the vendored research tree is not a package hierarchy (verbatim layout): ship its files as package data
 sand_steer = ["_research/scripts/*/*.py", "_research/scripts/*/LICENSE.*", "_research/src/steering/*.py",
-              "_research/src/steering/backends/*.py", "chat/*.py"]
+              "_research/src/steering/backends/*.py", "chat/*.py", "splits/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

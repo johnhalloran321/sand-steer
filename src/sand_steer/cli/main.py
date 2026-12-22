@@ -28,6 +28,32 @@ def _common(ap: argparse.ArgumentParser, method: bool = True) -> None:
     ap.add_argument("--dry-run", action="store_true", help="print the research steps, run nothing")
 
 
+def _hub_args(src, g) -> None:
+    src.add_argument("--nudge-from-hub", default=None, metavar="REPO_ID",
+                     help="released nudge from the Hugging Face Hub, e.g. sand-steer/qwen3-1.7b-sand-nudge (checked "
+                          "against --model and its manifest's vec_sha)")
+    g.add_argument("--nudge-revision", default=None, help="--nudge-from-hub: branch, tag or commit (default main)")
+
+
+def _hub_artifact(a) -> Optional[str]:
+    """--nudge-from-hub: download + check the released nudge, return its local directory (None without the flag)."""
+    if not getattr(a, "nudge_from_hub", None):
+        if getattr(a, "nudge_revision", None):
+            raise SystemExit("--nudge-revision needs --nudge-from-hub")
+        return None
+    if a.artifact:
+        raise SystemExit("--nudge-from-hub and --artifact are mutually exclusive")
+    if getattr(a, "nudge_layer", None) is not None or getattr(a, "nudge_alpha", None) is not None:
+        raise SystemExit("--nudge-from-hub takes layer and alpha from the released manifest (drop --nudge-layer / "
+                         "--nudge-alpha)")
+    if getattr(a, "pick", "sand") != "sand":
+        raise SystemExit("--nudge-from-hub replaces the local pick (drop --pick)")
+    if a.dry_run:
+        return f"hf://{a.nudge_from_hub}" + (f"@{a.nudge_revision}" if a.nudge_revision else "")
+    from .. import artifacts
+    return artifacts.fetch_hub_nudge(a.nudge_from_hub, a.model, a.nudge_revision)
+
+
 def _engine_args(ap: argparse.ArgumentParser) -> None:
     from ..sand.engines import DEFAULT_ENGINE, DEFAULT_KV_CACHE, ENGINES, KV_CACHES
     from ..sand.policy import FALLBACK_ORDER, PARK, READMIT
@@ -62,7 +88,9 @@ def _engine_args(ap: argparse.ArgumentParser) -> None:
     g.add_argument("--paged-block-size", type=int, default=32)
     g.add_argument("--paged-impl", default="auto", choices=("auto", "metal", "ref"),
                    help="paged attention: auto (Metal kernel on the GPU, pure-MLX reference on CPU) | metal | ref")
-    g.add_argument("--nudge-vector", default=None, help="npz with array `vector` (overrides the artifact)")
+    src = g.add_mutually_exclusive_group()
+    src.add_argument("--nudge-vector", default=None, help="npz with array `vector` (overrides the artifact)")
+    _hub_args(src, g)
     g.add_argument("--nudge-layer", type=int, default=None)
     g.add_argument("--nudge-alpha", type=float, default=None, help="multiplier on the vector (raw = 1)")
     g.add_argument("--artifact", default=None, help="nudge artifact dir (default artifacts/<model>/<pick>_pick)")
@@ -127,6 +155,9 @@ def run_phase(phase: str, argv=None) -> int:
     a = phase_parser(phase).parse_args(argv)
     work = paths.work_dir(a.work_dir)
     repo = a.repo or registry.get(a.model).repo
+    if (getattr(a, "nudge_from_hub", None) or getattr(a, "nudge_revision", None)) and (
+            a.method != "sand" or a.protocol == "paper"):
+        raise SystemExit("--nudge-from-hub needs --method sand --protocol deploy")
     if a.method == "sand":
         from ..sand import pipeline as P
         if phase == "train":
@@ -138,14 +169,15 @@ def run_phase(phase: str, argv=None) -> int:
         else:
             from ..sand.engines import check_supported
             check_supported(registry.get(a.model).family, a.engine, a.kv_cache)
+            hub = _hub_artifact(a)
             if a.dry_run:
                 print(f"SAND_STEP deploy test {a.model} mode={a.sand_mode} engine={a.engine} kv_cache={a.kv_cache} "
-                      f"pick={a.pick}")
+                      f"pick={a.pick}" + (f" artifact={hub}" if hub else ""))
                 return 0
-            art = a.artifact
+            art = hub or a.artifact
             if a.nudge_vector:
                 art = _adhoc_artifact(a, work, repo)
-            P.test_deploy(a.model, repo, work, a.sand_mode, engine_opts(a), pick=a.pick, limit=a.limit, artifact=art,
+            P.test_deploy(a.model, repo, work, a.sand_mode, engine_opts(a), pick="hub" if hub else a.pick, limit=a.limit, artifact=art,
                           split=a.split)
         return 0
     from .. import methods, research
@@ -244,11 +276,12 @@ def math500_main(argv=None) -> int:
     a = math500_parser().parse_args(argv)
     work = paths.work_dir(a.work_dir)
     repo = a.repo or registry.get(a.model).repo
-    art = _adhoc_artifact(a, work, repo) if a.nudge_vector else (
-        a.artifact or os.path.join(work, paths.ARTIFACTS, a.model, f"{a.pick}_pick"))
     levels = [int(x) for x in a.levels.split(",") if x.strip()]
     from ..sand.engines import check_supported
     check_supported(registry.get(a.model).family, a.engine, a.kv_cache)
+    hub = _hub_artifact(a)
+    art = hub or (_adhoc_artifact(a, work, repo) if a.nudge_vector else (
+        a.artifact or os.path.join(work, paths.ARTIFACTS, a.model, f"{a.pick}_pick")))
     if a.dry_run:
         print(f"SAND_STEP math500 {a.model} artifact={art} levels={levels} mode={a.sand_mode} engine={a.engine} "
               f"kv_cache={a.kv_cache}")
@@ -279,7 +312,9 @@ def chat_parser() -> argparse.ArgumentParser:
                                  "[ui] extra); SAND on/off is chosen before the session starts (live mode)")
     _common(ap, method=False)
     from ..sand.engines import DEFAULT_ENGINE, DEFAULT_KV_CACHE, ENGINES, KV_CACHES
-    ap.add_argument("--artifact", default=None, help="nudge artifact (default artifacts/<model>/sand_pick)")
+    src = ap.add_mutually_exclusive_group()
+    src.add_argument("--artifact", default=None, help="nudge artifact (default artifacts/<model>/sand_pick)")
+    _hub_args(src, ap)
     ap.add_argument("--engine", default=DEFAULT_ENGINE, choices=ENGINES, help="default engine shown in the UI")
     ap.add_argument("--kv-cache", default=DEFAULT_KV_CACHE, choices=KV_CACHES, help="default KV cache shown in the UI")
     ap.add_argument("--port", type=int, default=8501)
@@ -294,8 +329,9 @@ def chat_main(argv=None) -> int:
            "--model", a.model, "--work-dir", paths.work_dir(a.work_dir)]
     if a.repo:
         cmd += ["--repo", a.repo]
-    if a.artifact:
-        cmd += ["--artifact", a.artifact]
+    art = _hub_artifact(a) or a.artifact
+    if art:
+        cmd += ["--artifact", art]
     cmd += ["--engine", a.engine, "--kv-cache", a.kv_cache]
     if a.dry_run:
         print(" ".join(cmd))

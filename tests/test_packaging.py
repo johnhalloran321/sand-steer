@@ -49,6 +49,8 @@ def test_package_data_covers_vendored_tree():
     files = set(glob.glob(os.path.join(base, "_research", "**", "*.py"), recursive=True))
     files.discard(os.path.join(base, "_research", "__init__.py"))
     assert files and files <= covered
+    assert set(glob.glob(os.path.join(base, "splits", "*.json"))) <= covered   # the paper's GSM8K split
+    assert os.path.exists(os.path.join(base, "splits", "gsm8k.json"))
 
 
 def test_vendored_modules_import_without_data(tmp_path, monkeypatch):

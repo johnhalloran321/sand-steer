@@ -129,6 +129,37 @@ script/run_speed.sh                       # runtime table: engine x KV cache x m
 
 </details>
 
+## Pretrained nudges
+
+The nudges behind the paper's SAND rows are on the Hugging Face Hub
+([collection](https://huggingface.co/collections/sand-steer/sand-nudges)), so SAND runs without fitting one first:
+
+| Model | Hub repo | Layer | alpha |
+|---|---|---|---|
+| Qwen3-1.7B | [`sand-steer/qwen3-1.7b-sand-nudge`](https://huggingface.co/sand-steer/qwen3-1.7b-sand-nudge) | 11 | 1 (raw) |
+| Qwen3-0.6B | [`sand-steer/qwen3-0.6b-sand-nudge`](https://huggingface.co/sand-steer/qwen3-0.6b-sand-nudge) | 11 | 1 (raw) |
+| MiniCPM5-1B | [`sand-steer/minicpm5-1b-sand-nudge`](https://huggingface.co/sand-steer/minicpm5-1b-sand-nudge) | 13 | 0.959 (strength 0.4) |
+
+```bash
+sand-chat --model qwen3-1.7b --nudge-from-hub sand-steer/qwen3-1.7b-sand-nudge
+```
+
+Reproduce the paper's QuickSAND rows (no `sand-train` or `sand-validate` needed):
+
+```bash
+sand-data
+sand-test --method sand --model qwen3-1.7b --nudge-from-hub sand-steer/qwen3-1.7b-sand-nudge
+sand-eval-math500 --model qwen3-1.7b --levels 1,2,3,4 --nudge-from-hub sand-steer/qwen3-1.7b-sand-nudge
+```
+
+Expected accuracy (the QuickSAND accuracy column of the runtime table above): GSM8K 91.0% (Qwen3-1.7B), 79.7%
+(Qwen3-0.6B), 84.0% (MiniCPM5-1B); MATH-500 levels 1-4 88.7%, 75.6%, 85.9%. A fresh decode can differ slightly
+(near-ties, see Engines). Without `sand-train` outputs, `sand-test` uses the paper's GSM8K split, shipped as question ids in
+`sand_steer/splits/gsm8k.json` and checked against the data `sand-data` builds at the pinned revisions. The paper's full-decode SAND rows
+(`--protocol paper`) still need `sand-train` and `sand-validate`. `--nudge-revision` pins a Hub commit, and the
+download is checked against `--model` and the manifest's vector hash before the model loads. The Qwen3.5-0.8B SAND run
+uses the Astra weight edit in place of a nudge, so it has no nudge to release.
+
 ## CLI reference
 
 Every command takes `--work-dir` (default `$SAND_STEER_HOME`) and `--dry-run` (print the steps, run nothing) unless
@@ -139,12 +170,12 @@ noted, and `--help` lists every flag.
 | `sand-data [--force]` | Downloads `openai/gsm8k`, `HuggingFaceH4/MATH-500` and `EleutherAI/hendrycks_math` at the paper's revisions, then builds the jsonl files (vendored `build_data.py`). |
 | `sand-methods [--results]` | Lists `sand` and the 22 Table 3 method ids, with their research stages and stored results. |
 | `sand-train / sand-validate / sand-test --method M --model X` | The three phases of a method (see "Protocol"). `--method sand` is the default. Common options: `--repo` (checkpoint override), `--work-dir`, `--dry-run` (print the steps), `--jlens NPZ`, `--only-own` (skip prerequisite stages). |
-| `sand-test --method sand` | `--protocol deploy` (default: decode the validated pick once with the options below) or `paper` (the paper's full-decode protocol). `--pick sand` or `nudge`. `--split test` (default) or `val`. `--artifact DIR`, or `--nudge-vector NPZ --nudge-layer L --nudge-alpha A`. `--limit N` (smoke). Plus every SAND decoding option below. |
+| `sand-test --method sand` | `--protocol deploy` (default: decode the validated pick once with the options below) or `paper` (the paper's full-decode protocol). `--pick sand` or `nudge`. `--split test` (default) or `val`. `--artifact DIR`, `--nudge-from-hub REPO_ID [--nudge-revision REV]`, or `--nudge-vector NPZ --nudge-layer L --nudge-alpha A`. `--limit N` (smoke). Plus every SAND decoding option below. |
 | `sand-train/validate --method sand` | `--skip-preflight` (train), `--mem-soft-gib`, `--mem-hard-gib` (the research decoder's in-process memory guard). These two phases run the research drivers (`sand_models`) as the paper did. |
 | `sand-eval-math500` | `--levels 1,2,3,4,5`, `--n-test 300`, `--pick`, `--plain` (also SAND with the plain v = 0 second sample), `--on-reference` (thinking-on alone on every question), plus every SAND decoding option below. |
 | `sand-speed` | Prints the runtime table (engine x KV cache x model) from the stored `sand-test` results of one split (`--split val` default). `--models`, `--split`, `--sand-mode`, `--json`. |
 | `sand-jlens` | Fetches Neuronpedia's pre-fitted Qwen3-1.7B Jacobian lens (Apache-2.0, pinned commit, sha256-checked) and converts it to `data/jlens/<sha256>.npz`. Needs the `[jlens]` extra. |
-| `sand-chat [--artifact DIR] [--engine] [--kv-cache] [--port]` | Launches the Streamlit multi-turn UI (`[ui]` extra). SAND on/off, thinking (without SAND), engine and KV cache are chosen in the sidebar before the session starts and are fixed for it. With SAND on, every turn runs the live setting (Algorithm 1). |
+| `sand-chat [--artifact DIR \| --nudge-from-hub REPO_ID] [--engine] [--kv-cache] [--port]` | Launches the Streamlit multi-turn UI (`[ui]` extra). SAND on/off, thinking (without SAND), engine and KV cache are chosen in the sidebar before the session starts and are fixed for it. With SAND on, every turn runs the live setting (Algorithm 1). |
 | `sand-loopfix --step S` | The Qwen3.5-0.8B stage, one step per call: `onboard`, `gpu_check`, `off`, `memfit`, `lean`, `lean_report`, `nudge_fit`, `nudge_val`, `nudge_select`, `nudge_test`, `nudge_report`. `--engine {padded,paged35}`, `--on-engine`, `--decoder-profile {main,retry,fit35,fit_f2}`, `--chunk N`. `--sand-step S` runs the full SAND pipeline on the edited variant instead. Other options go to the stage driver unchanged. |
 | `sand-paged35 --step S` / `--status` | Checks of the Qwen3.5 paged engine (`kernel35`, `engine35`, `engine35_summary`, `parity`, `mem`), and whether the stored pass files hold for the current code. `--plan` prints a step's memory plan without loading anything. |
 

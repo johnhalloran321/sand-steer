@@ -98,8 +98,30 @@ def export(model: str, repo: str, work: str) -> dict:
     return out
 
 
+PAPER_SPLITS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "splits", "gsm8k.json")
+
+
+def paper_splits(work: str) -> dict:
+    """The paper's GSM8K split (the pair's splits.json, shipped as question ids), for runs without sand-train
+    outputs. It indexes the jsonl files `sand-data` builds; their sha1 must equal the recorded ones."""
+    import hashlib
+    with open(PAPER_SPLITS) as fh:
+        sp = json.load(fh)
+    for key, rel in (("fit", paths.GSM8K_TRAIN), ("test", paths.GSM8K_TEST)):
+        f = os.path.join(work, rel)
+        if not os.path.exists(f):
+            raise SystemExit("SAND_FAIL data missing: run `sand-data` first")
+        with open(f, "rb") as fh:
+            got = hashlib.sha1(fh.read()).hexdigest()
+        if got != sp["data_sha1"][key]:
+            raise SystemExit(f"SAND_FAIL {rel} differs from the data the paper's splits index (sha1 {got[:12]})")
+    return sp
+
+
 def split_ids(work: str, split: str) -> List[str]:
-    sp = json.load(open(os.path.join(work, PAIR_DIR, "splits.json")))
+    """The pair's splits from sand-train if present, else the paper's shipped splits (identical for the paper's data)."""
+    p = os.path.join(work, PAIR_DIR, "splits.json")
+    sp = json.load(open(p)) if os.path.exists(p) else paper_splits(work)
     return list(sp[split])
 
 
