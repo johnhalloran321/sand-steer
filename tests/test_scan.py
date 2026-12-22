@@ -15,7 +15,7 @@ DEMO = ("qwen3-1.7b_realtime.mp4", "qwen3-1.7b_realtime.gif", "qwen3-1.7b_realti
         "sand_overview_light.png", "sand_overview_dark.png")                                # README overview figure
 ALLOWED_ASSETS = {f"assets/{n}.{e}" for n in LOGOS for e in ("png", "svg")} | {"assets/README.md"} | {
     "assets/demo/README.md", "assets/demo/sand_chat.gif"} | {f"assets/{n}" for n in DEMO}
-ALLOWED_DATA = set()
+ALLOWED_DATA = {"src/sand_steer/splits/gsm8k.json"}    # the paper's GSM8K split: question ids + data sha1s, no text
 BINARY_OK = (".png", ".svg", ".gif", ".mp4")
 # Hex ids: any run of >= 12 hex characters (either case) delimited by non-alphanumerics ('_' and '.' count as
 # delimiters, so ids inside file names are caught); all-digit runs are ignored only if shorter than 16 or a decimal
@@ -60,6 +60,9 @@ HEX_ALLOW = {
     ("src/sand_steer/_research/scripts/loopfix_08b/lf_astra.py", 38),  # 82e2d733ea64feae
     ("src/sand_steer/_research/scripts/loopfix_08b/lf_astra.py", 39),  # 8ef3c61bc36af113
     ("src/sand_steer/_research/scripts/decode_speed/ds_speedups.py", 303),  # c93a89426d7a, 9290f4ba15af
+    # the paper's GSM8K split (sand-test without sand-train): sha1 of the built train / test jsonl it indexes
+    ("src/sand_steer/splits/gsm8k.json", 963),  # cc9d1679852634f3...
+    ("src/sand_steer/splits/gsm8k.json", 964),  # 4a3eef48d6039e82...
 }
 HEX = re.compile(r"(?<![0-9A-Za-z])([0-9a-fA-F]{12,})(?![0-9A-Za-z])")
 
