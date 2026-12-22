@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2612.35187"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.35187-b31b1b?logo=arxiv&logoColor=white"></a>
+  <a href="https://huggingface.co/papers/2612.35187"><img alt="Hugging Face paper" src="https://img.shields.io/badge/%F0%9F%A4%97%20Paper-2612.35187-yellow"></a>
   <img alt="License: EPL-2.0" src="https://img.shields.io/badge/license-EPL--2.0-blue">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-M--series-000000?logo=apple&logoColor=white">
@@ -106,6 +107,17 @@ run time, at pinned revisions. No data and no weights are stored in this reposit
 
 ## Quickstart
 
+The fastest path chats with SAND on Qwen3-1.7B using the released nudge, with no data download and no training:
+
+```bash
+pip install "sand-steer[mlx,ui] @ git+https://github.com/johnhalloran321/sand-steer"
+sand-chat --model qwen3-1.7b --nudge-from-hub sand-steer/qwen3-1.7b-sand-nudge
+```
+
+Set `SAND_STEER_HOME` to choose where data, outputs and artifacts go (optional; default: the XDG data dir).
+
+### Fit your own nudge
+
 SAND on Qwen3-1.7B, GSM8K:
 
 ```bash
@@ -141,9 +153,7 @@ The nudges behind the paper's SAND rows are on the Hugging Face Hub
 | Qwen3-0.6B | [`sand-steer/qwen3-0.6b-sand-nudge`](https://huggingface.co/sand-steer/qwen3-0.6b-sand-nudge) | 11 | 1 (raw) |
 | MiniCPM5-1B | [`sand-steer/minicpm5-1b-sand-nudge`](https://huggingface.co/sand-steer/minicpm5-1b-sand-nudge) | 13 | 0.959 (strength 0.4) |
 
-```bash
-sand-chat --model qwen3-1.7b --nudge-from-hub sand-steer/qwen3-1.7b-sand-nudge
-```
+To chat with one, see the [Quickstart](#quickstart) command (swap the repo and `--model` for the other models).
 
 Reproduce the paper's QuickSAND rows (no `sand-train` or `sand-validate` needed):
 
