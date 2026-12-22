@@ -1,4 +1,6 @@
 """Every entry point parses; every method's train / validate / test plan builds (dry run, nothing executed)."""
+import os
+
 import pytest
 
 from sand_steer import methods
@@ -94,9 +96,9 @@ def test_dry_run_sand_and_wsp(phase, tmp_path, capsys):
 
 PARSERS = [lambda: M.phase_parser("train"), lambda: M.phase_parser("validate"), lambda: M.phase_parser("test"),
            M.math500_parser, M.data_parser, M.jlens_parser, M.chat_parser, M.methods_parser, M.speed_parser,
-           M.loopfix_parser, M.paged35_parser]
+           M.loopfix_parser, M.loopvec_parser, M.paged35_parser]
 MAINS = [M.train_main, M.validate_main, M.test_main, M.math500_main, M.data_main, M.jlens_main, M.chat_main,
-         M.methods_main, M.speed_main, M.loopfix_main, M.paged35_main]
+         M.methods_main, M.speed_main, M.loopfix_main, M.loopvec_main, M.paged35_main]
 
 
 @pytest.mark.parametrize("main", MAINS)
@@ -140,3 +142,33 @@ def test_unsupported_combination_refused_before_anything_runs(tmp_path):
                         "--work-dir", str(tmp_path), "--dry-run"])
     assert M.test_main(["--method", "sand", "--model", "minicpm5-1b", "--kv-cache", "rot4",
                         "--work-dir", str(tmp_path), "--dry-run"]) == 0
+
+
+def test_loopvec_dry_run_plans_every_step_on_an_empty_work_dir(tmp_path, capsys):
+    """sand-loopvec --dry-run: every step prints its driver command (cwd = the work dir) and runs nothing; stage options
+    pass through unchanged; nothing is written to the (empty) work dir."""
+    from sand_steer import qwen35 as Q
+    assert Q.LOOPVEC_STEPS == ("key", "plan", "gpu_check", "smoke", "fit_sample", "fit_vec", "val_grid", "test", "report")
+    for step in Q.LOOPVEC_STEPS:
+        assert M.loopvec_main(["--step", step, "--work-dir", str(tmp_path), "--dry-run"]) == 0
+        line = [x for x in capsys.readouterr().out.splitlines() if x.startswith("SAND_STEP")][-1]
+        assert line.startswith(f"SAND_STEP cwd={tmp_path} ")
+        assert line.endswith(f"sand_steer._exec sand_steer.qwen35:loopvec_step --step {step}")
+    assert os.listdir(tmp_path) == []
+    assert M.loopvec_main(["--step", "val_grid", "--chunk", "8", "--out-root", "outputs/lv", "--research-yield",
+                           "--grid-layers", "15", "--modes", "gproj", "--work-dir", str(tmp_path), "--dry-run"]) == 0
+    assert ("sand_steer.qwen35:loopvec_step --step val_grid --chunk 8 --out-root outputs/lv --research-yield "
+            "--grid-layers 15 --modes gproj") in capsys.readouterr().out
+    for stage, step in (("loopfix", "memfit_plan"), ("math500_08b", "math_eon"), ("m08_32k", "cont")):
+        assert M.loopvec_main(["--stage", stage, "--step", step, "--work-dir", str(tmp_path), "--dry-run"]) == 0
+        assert f"sand_steer.qwen35:loopvec_step --stage {stage} --step {step}" in capsys.readouterr().out
+    assert M.loopvec_main(["--stage", "m08_32k", "--step", "cont", "--chunk", "0", "--work-dir", str(tmp_path),
+                           "--dry-run"]) == 0
+    with pytest.raises(SystemExit):
+        M.loopvec_main(["--step", "lean", "--work-dir", str(tmp_path), "--dry-run"])        # not a loopvec step
+    with pytest.raises(SystemExit):
+        M.loopvec_main(["--stage", "sand_models", "--step", "key", "--work-dir", str(tmp_path), "--dry-run"])
+    with pytest.raises(SystemExit):
+        M.loopvec_main(["--step", "key", "--chunk", "0", "--work-dir", str(tmp_path), "--dry-run"])
+    with pytest.raises(SystemExit):
+        M.loopvec_main(["--work-dir", str(tmp_path), "--dry-run"])                          # --step is required

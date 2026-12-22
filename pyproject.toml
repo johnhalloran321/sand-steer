@@ -42,6 +42,7 @@ sand-methods = "sand_steer.cli.main:methods_main"
 sand-chat = "sand_steer.cli.main:chat_main"
 sand-speed = "sand_steer.cli.main:speed_main"
 sand-loopfix = "sand_steer.cli.main:loopfix_main"
+sand-loopvec = "sand_steer.cli.main:loopvec_main"
 sand-paged35 = "sand_steer.cli.main:paged35_main"
 
 [tool.setuptools.packages.find]
@@ -50,7 +51,8 @@ where = ["src"]
 [tool.setuptools.package-data]
 # the vendored research tree is not a package hierarchy (verbatim layout): ship its files as package data
 sand_steer = ["_research/scripts/*/*.py", "_research/scripts/*/LICENSE.*", "_research/src/steering/*.py",
-              "_research/src/steering/backends/*.py", "chat/*.py", "splits/*.json"]
+              "_research/src/steering/backends/*.py", "chat/*.py", "splits/*.json",
+              "_research/scripts/loopvec_08b/splits.json", "_research/loopvec_stack/scripts/*/*.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

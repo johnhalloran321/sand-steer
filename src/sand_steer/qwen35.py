@@ -1,10 +1,11 @@
-"""Qwen3.5-0.8B support: the loop-fix stage (`sand-loopfix`) and the Qwen3.5 paged KV engine's checks
-(`sand-paged35`).
+"""Qwen3.5-0.8B support: the loop-fix stage (`sand-loopfix`), the loop-vector stage on the edited model
+(`sand-loopvec`) and the Qwen3.5 paged KV engine's checks (`sand-paged35`).
 
 Both run the vendored research drivers unchanged (``_research/scripts/loopfix_08b/loopfix.py``,
 ``_research/scripts/sand_models/sm_loopfix.py``, ``_research/scripts/decode_speed/ds_check_q35paged_r3.py``), one
 step per process, with cwd = the work directory. :func:`prepare` makes the in-process adjustments a packaged run
-needs; each is listed there. Nothing here imports MLX or loads a model at import time.
+needs; each is listed there. `sand-loopvec` runs ``_research/scripts/loopvec_08b/loopvec.py`` the same way, prepared by
+:func:`loopvec_prepare`. Nothing here imports MLX or loads a model at import time.
 
 The released weight edit (Hugging Face ``RikiyaT/Qwen3.5-0.8B-weight-space-programming``, Apache-2.0) is never
 shipped: ``sand-loopfix --step onboard`` range-reads its two edited tensors at a pinned revision, verifies their
@@ -94,6 +95,136 @@ def prepare(research_yield: bool = False, require_watchdog: bool = False) -> Non
     if not require_watchdog:
         import ds_check_q35paged as D2           # vendored
         D2.watchdog_running = lambda ps_text=None: True
+
+
+# sand-loopvec --step: the loop-vector stage (research stage loopvec_08b), in order. GPU = loads the model. It reads the
+# stored rows of loopfix_08b (the GSM8K nudge), math500_08b (16k edited thinking-on rows, drafts) and m08_32k (the 32k
+# edited thinking-on rows) from the work directory; it never adds rows to their stores.
+LOOPVEC_ROUTE = (
+    ("key", "CPU", "LOOPVEC_KEY <code> <dcode> <check key> <settings hash>"),
+    ("plan", "CPU", "splits re-derived == splits.json, stop ids, the source rows, detector counts, plans, GPU-h"),
+    ("gpu_check", "GPU", "engine host cost, parity of the hooks on MATH-train probes, memfit of the pinned plan"),
+    ("smoke", "GPU", "every step at smoke sizes on --smoke-out-root"),
+    ("fit_sample", "GPU", "edited thinking-on samples per fit question at 32,768, cut after the first loop fire"),
+    ("fit_vec", "GPU", "prefill-only captures of the hard set's windows -> per-layer loop vectors"),
+    ("val_grid", "GPU", "val: edited-on + the grid -> the selected config (strictly above edited-on, else none)"),
+    ("test", "GPU", "headline213: forced close at the first fire + the selected config"),
+    ("report", "CPU", "report_headline213_loopvec.{json,md}"),
+)
+LOOPVEC_STEPS = tuple(s for s, _, _ in LOOPVEC_ROUTE)
+# the prerequisite stages, run by `sand-loopvec --stage S --step X` on the same stack (driver module, its steps are
+# validated by the driver). Route (README "sand-loopvec"): loopfix (onboard, then the GSM8K nudge steps and
+# memfit_plan of this revision) -> math500_08b (math_eon and the drafts) -> m08_32k (cont) -> loopvec.
+LOOPVEC_STAGES = {"loopvec": "loopvec", "loopfix": "loopfix", "math500_08b": "m08", "m08_32k": "m32"}
+LOOPVEC_IDS_REL = os.path.join("data", "think", "math500", "ids_seed0.json")
+# the id file's rule text, byte for byte as the research repository's scripts/sand_math500/ids_seed0.json holds it
+# (its sha1 is pinned in smm_core.IDS_FILE_SHA1)
+_IDS_RULE = ("scripts/think/tasks.py make_splits(fit_pool=MATH train, test_pool=MATH-500, n_fit=50, n_val=0, "
+             "n_test=300, seed=0): test = sorted MATH-500 unique_ids permuted by numpy default_rng(seed + 1), first "
+             "300; probe = sorted MATH-train ids (minus any whose problem text matches a MATH-500 problem) permuted by "
+             "default_rng(seed), first 50")
+
+
+def loopvec_ids(work: str) -> str:
+    """The MATH-500 id file math500_08b reads (test300 / probe50), built from the work directory's data (sand-data) by
+    sand_math500's rule and checked against its pinned sha1; written once to <work>/data/think/math500/."""
+    import hashlib
+    import json
+    from . import paths
+    import smath_core as SMC                     # vendored
+    import smm_core as K                         # vendored
+    import tasks as T                            # vendored
+    out = os.path.join(work, LOOPVEC_IDS_REL)
+    if not os.path.exists(out):
+        p5, pt = os.path.join(work, paths.MATH500_TEST), os.path.join(work, paths.MATH_TRAIN)
+        for p in (p5, pt):
+            if not os.path.exists(p):
+                raise SystemExit(f"LOOPVEC_FAIL {os.path.relpath(p, work)} missing in the work directory: run sand-data")
+        ids = SMC.make_ids(T.load_items(K.TASK, pt, "fitval"), T.load_items(K.TASK, p5, "test"), 300, 50, 0)
+        if not ids["ok"]:
+            raise SystemExit("LOOPVEC_FAIL MATH-500 ids: probe / test overlap")
+        by = {}
+        with open(p5) as f:
+            for line in f:
+                if line.strip():
+                    r = json.loads(line)
+                    by[str(r["unique_id"])] = r
+
+        def bal(q):
+            return dict(sorted(SMC.balance(by, q).items()))
+        d = dict(rule=_IDS_RULE, seed=0, data_sha1=dict(math500=K.DATA_SHA1["math500"],
+                                                       math_train=K.DATA_SHA1["math_train"]),
+                 test300=ids["test"], probe50=ids["probe"], balance=dict(full=bal(list(by)), sub=bal(ids["test"])))
+        b = json.dumps(d, indent=1).encode()
+        if hashlib.sha1(b).hexdigest() != K.IDS_FILE_SHA1:
+            raise SystemExit("LOOPVEC_FAIL the MATH-500 ids built from the work directory's data differ from the "
+                             "pinned ids file (data or split rule differs from the paper's)")
+        tmp = out + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(b)
+        os.replace(tmp, out)
+    return out
+
+
+def loopvec_prepare(research_yield: bool = False) -> None:
+    """Called in the driver process (cwd = the work directory) before loopvec.py's main():
+
+    * the vendored tree goes on sys.path with the loop-vector stage and its stack in front
+      (``_research.activate_loopvec``);
+    * the stage drivers' code roots (``LV_REPO``, ``M32_REPO``, ``M08_REPO``, ``SMM_REPO``, ``SMATH_REPO``,
+      ``SANDM_REPO``, ``Q35_REPO``) = the vendored tree; ``DS_ROOT`` = cwd and ``DS_GATE_LOG`` = <cwd>/logs/stage_gate.log, as for sand-loopfix;
+    * math500_08b's ``--ids-file`` default = <cwd>/data/think/math500/ids_seed0.json, built by :func:`loopvec_ids`
+      (the research default was a file in the code tree);
+    * ``sm_loopfix.ROOT`` = cwd: the edit's pick is read from <cwd>/outputs/loopfix_08b/... (``sand-loopfix --step
+      onboard``);
+    * ``LF_NO_YIELD=1`` unless ``research_yield`` (as for sand-loopfix).
+    """
+    from . import _research
+    _research.activate_loopvec()
+    cwd = os.getcwd()
+    for k in ("LV_REPO", "M32_REPO", "M08_REPO", "SMM_REPO", "SMATH_REPO", "SANDM_REPO", "Q35_REPO"):
+        os.environ[k] = _research.ROOT
+    os.environ["DS_ROOT"] = cwd
+    os.environ.setdefault("DS_GATE_LOG", os.path.join(cwd, "logs", "stage_gate.log"))
+    if research_yield:
+        os.environ.pop("LF_NO_YIELD", None)
+    else:
+        os.environ["LF_NO_YIELD"] = "1"
+    ids = loopvec_ids(cwd)
+    import m08                                   # vendored (math500_08b; its bytes are sha256-pinned, so not edited)
+    if not getattr(m08.parser, "_sand_ids", False):
+        base = m08.parser
+
+        def parser():
+            ap = base()
+            ap.set_defaults(ids_file=ids)
+            return ap
+        parser._sand_ids = True
+        m08.parser = parser
+    import sm_loopfix as LX                      # vendored (stack copy)
+    LX.ROOT = cwd
+    _research.check_loopvec_modules()
+
+
+def loopvec_step(argv: Optional[List[str]] = None) -> int:
+    """`python -m sand_steer._exec sand_steer.qwen35:loopvec_step [--stage S] --step <step> ...` (the stage driver's
+    own arguments; S in LOOPVEC_STAGES, default loopvec)."""
+    import importlib
+    from . import _research
+    argv = list(argv or [])
+    stage = "loopvec"
+    if "--stage" in argv:
+        i = argv.index("--stage")
+        stage = argv[i + 1]
+        del argv[i:i + 2]
+    if stage not in LOOPVEC_STAGES:
+        raise SystemExit(f"LOOPVEC_FAIL unknown stage {stage!r} (one of {', '.join(LOOPVEC_STAGES)})")
+    loopvec_prepare(research_yield=_pop_flag(argv, "--research-yield"))
+    drv = importlib.import_module(LOOPVEC_STAGES[stage])     # vendored (stage dir or the loopvec stack)
+    _research.check_loopvec_modules()
+    rc = int(drv.main(argv) or 0)
+    _research.check_loopvec_modules()
+    return rc
 
 
 def _pop_flag(argv: List[str], flag: str) -> bool:

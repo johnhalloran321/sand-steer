@@ -27,7 +27,7 @@ def test_import_has_no_side_effects():
 def test_entry_points_resolve():
     eps = _pyproject()["project"]["scripts"]
     assert {"sand-train", "sand-validate", "sand-test", "sand-eval-math500", "sand-chat", "sand-data",
-            "sand-jlens", "sand-methods", "sand-speed", "sand-loopfix", "sand-paged35"} <= set(eps)
+            "sand-jlens", "sand-methods", "sand-speed", "sand-loopfix", "sand-loopvec", "sand-paged35"} <= set(eps)
     for name, target in eps.items():
         mod, fn = target.split(":")
         assert callable(getattr(importlib.import_module(mod), fn)), name
@@ -67,9 +67,41 @@ def test_vendored_modules_import_without_data(tmp_path, monkeypatch):
         return real(f, *a, **k)
     monkeypatch.setattr(builtins, "open", spy)
     for p in sorted(glob.glob(os.path.join(_research.ROOT, "scripts", "*", "*.py"))):
+        if os.path.basename(os.path.dirname(p)) in _research.LOOPVEC_STAGE_DIRS:
+            continue                    # the loop-vector stage runs on its own stack: next test, own process
         importlib.import_module(os.path.basename(p)[:-3])
     bad = [f for f in opened if not os.path.isabs(f) or f.startswith(str(tmp_path))]
     assert not bad, bad
+
+
+def test_loopvec_modules_import_without_data(tmp_path):
+    """The loop-vector stage's modules and its stack import (in a fresh process, as sand-loopvec runs them) without
+    reading data / outputs files, and every stack module comes from loopvec_stack/ (not from the paper tree)."""
+    import subprocess
+    code = (
+        "import builtins, glob, importlib, os, sys\n"
+        "from sand_steer import _research\n"
+        "_research.activate_loopvec()\n"
+        "opened = []\n"
+        "real = builtins.open\n"
+        "def spy(f, *a, **k):\n"
+        "    opened.append(str(f))\n"
+        "    return real(f, *a, **k)\n"
+        "builtins.open = spy\n"
+        "names = sorted(_research.loopvec_stack_modules())\n"
+        "for d in _research.LOOPVEC_STAGE_DIRS:\n"
+        "    names += sorted(os.path.basename(p)[:-3] for p in glob.glob(os.path.join(_research.ROOT, 'scripts', d, '*.py')))\n"
+        "for n in names:\n"
+        "    importlib.import_module(n)\n"
+        "_research.check_loopvec_modules()\n"
+        "bad = [f for f in opened if not os.path.isabs(f) or f.startswith(os.getcwd())]\n"
+        "assert not bad, bad\n"
+        "print('LOOPVEC_IMPORTS_OK', len(names))\n")
+    env = dict(os.environ, PYTHONPATH=os.path.join(GH, "src"), PYTHONDONTWRITEBYTECODE="1")
+    env.pop("SANDM_REPO", None)
+    r = subprocess.run([sys.executable, "-c", code], cwd=str(tmp_path), env=env, capture_output=True, text=True,
+                       timeout=300)
+    assert r.returncode == 0 and "LOOPVEC_IMPORTS_OK" in r.stdout, r.stderr[-2000:]
 
 
 def test_research_skip_list_names_real_tests():

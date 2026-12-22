@@ -15,7 +15,8 @@ DEMO = ("qwen3-1.7b_realtime.mp4", "qwen3-1.7b_realtime.gif", "qwen3-1.7b_realti
         "sand_overview_light.png", "sand_overview_dark.png")                                # README overview figure
 ALLOWED_ASSETS = {f"assets/{n}.{e}" for n in LOGOS for e in ("png", "svg")} | {"assets/README.md"} | {
     "assets/demo/README.md", "assets/demo/sand_chat.gif"} | {f"assets/{n}" for n in DEMO}
-ALLOWED_DATA = {"src/sand_steer/splits/gsm8k.json"}    # the paper's GSM8K split: question ids + data sha1s, no text
+ALLOWED_DATA = {"src/sand_steer/splits/gsm8k.json",   # the paper's GSM8K split: question ids + data sha1s, no text
+                "src/sand_steer/_research/scripts/loopvec_08b/splits.json"}   # loopvec fit / val MATH-train ids + sha1s
 BINARY_OK = (".png", ".svg", ".gif", ".mp4")
 # Hex ids: any run of >= 12 hex characters (either case) delimited by non-alphanumerics ('_' and '.' count as
 # delimiters, so ids inside file names are caught); all-digit runs are ignored only if shorter than 16 or a decimal
@@ -63,6 +64,25 @@ HEX_ALLOW = {
     # the paper's GSM8K split (sand-test without sand-train): sha1 of the built train / test jsonl it indexes
     ("src/sand_steer/splits/gsm8k.json", 963),  # cc9d1679852634f3...
     ("src/sand_steer/splits/gsm8k.json", 964),  # 4a3eef48d6039e82...
+    # loop-vector stage (sand-loopvec): research code pins (data sha1s, the pinned split's sha1s, the sha256 pins of the
+    # math500_08b files, dart_budget's r6 code key) and the stack's registry pins (as in the paper tree's sm_core.py)
+    ("src/sand_steer/_research/loopvec_stack/scripts/sand_models/sm_core.py", 261),  # 46179bc9809bd667
+    ("src/sand_steer/_research/loopvec_stack/scripts/sand_models/sm_core.py", 280),  # fd7aefc719bf8995
+    ("src/sand_steer/_research/loopvec_stack/scripts/sand_models/sm_core.py", 324),  # 14fb8e7f0a18d53d
+    ("src/sand_steer/_research/loopvec_stack/scripts/sand_models/sm_core.py", 340),  # 7ab8fd8656312592
+    ("src/sand_steer/_research/scripts/dart_budget/dart_budget.py", 64),  # 3b5287208a88fa09
+    ("src/sand_steer/_research/scripts/loopvec_08b/splits.json", 3),  # 1aa0694a523af50f...
+    ("src/sand_steer/_research/scripts/loopvec_08b/splits.json", 4),  # 29576623da20af88...
+    ("src/sand_steer/_research/scripts/loopvec_08b/splits.json", 164),  # 0c3ebc19208fd56f...
+    ("src/sand_steer/_research/scripts/loopvec_08b/splits.json", 231),  # 634e4e5bfe94c081...
+    ("src/sand_steer/_research/scripts/m08_32k/m32_core.py", 56),  # 086e40da65f49459...
+    ("src/sand_steer/_research/scripts/m08_32k/m32_core.py", 57),  # 4b8850371ddae542...
+    ("src/sand_steer/_research/scripts/math500_08b/m08_core.py", 51),  # c2d80e31e25f7eb2...
+    ("tests/research/loopvec_08b/test_lv_runkey.py", 2),  # e0a6bf316e20, 18450b9f8c92 (the research run's key parts)
+    ("tests/research/loopvec_08b/test_lv_runkey.py", 17),  # e0a6bf316e20
+    ("tests/research/loopvec_08b/test_lv_runkey.py", 18),  # 18450b9f8c92
+    ("tests/research/loopvec_08b/test_lv_runkey.py", 19),  # 0905ca7fc323 (this package's dcode)
+    ("tests/research/loopvec_08b/test_lv_runkey.py", 20),  # 795cd3f19fde (this package's gpu_check key)
 }
 HEX = re.compile(r"(?<![0-9A-Za-z])([0-9a-fA-F]{12,})(?![0-9A-Za-z])")
 

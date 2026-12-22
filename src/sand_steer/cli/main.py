@@ -1,5 +1,6 @@
 """Entry points: sand-data, sand-methods, sand-train, sand-validate, sand-test, sand-eval-math500, sand-jlens,
-sand-chat, sand-speed, sand-loopfix, sand-paged35. Every parser is built by a `*_parser()` function (tested without running anything)."""
+sand-chat, sand-speed, sand-loopfix, sand-loopvec, sand-paged35. Every parser is built by a `*_parser()` function (tested
+without running anything)."""
 from __future__ import annotations
 
 import argparse
@@ -436,6 +437,55 @@ def loopfix_main(argv=None) -> int:
         if v is not None:
             opts += [flag, str(v)]
     return research.run("sand_steer.qwen35:loopfix_step", ["--step", a.step] + opts + extra, work, dry_run=a.dry_run)
+
+
+def loopvec_parser() -> argparse.ArgumentParser:
+    from .. import qwen35 as Q
+    route = "\n".join(f"  {s:11s} {kind:4s} {what}" for s, kind, what in Q.LOOPVEC_ROUTE)
+    ap = argparse.ArgumentParser(
+        prog="sand-loopvec", formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=f"Loop-vector stage on {Q.MODEL} carrying the released weight edit: a loop vector fitted on the "
+                    f"edited model's own thinking-on loops on MATH-train, applied on top of the edit (projection or "
+                    f"subtraction, ungated or switched on at the first loop fire) and evaluated on MATH-500 at the "
+                    f"32,768 cap, alone and as SAND's thinking-on fallback, against a forced `</think>` at the first "
+                    f"fire. One step per call; steps resume from per-question stores.\n\nsteps, in order:\n{route}"
+                    f"\n\nThe stage reads the stored rows of three earlier stages, run first with --stage on the same "
+                    f"code: loopfix (onboard, the GSM8K nudge steps, memfit_plan), math500_08b (math_eon and the "
+                    f"drafts), m08_32k (cont); their steps are checked by their drivers. Every step builds "
+                    f"<work-dir>/data/think/math500/ids_seed0.json once from the sand-data files (checked against "
+                    f"its pinned sha1).\n\nAny option not listed below is passed to the stage driver unchanged (e.g. "
+                    f"--grid-layers, --modes, --strengths, --k, --mem-soft-gib; its settings enter the store keys).")
+    ap.add_argument("--stage", default="loopvec", choices=tuple(Q.LOOPVEC_STAGES), help="loopvec (default) or a "
+                    "prerequisite stage run on the loop-vector stage's code")
+    ap.add_argument("--step", required=True, help="a step of the stage (loopvec: " + ", ".join(Q.LOOPVEC_STEPS) + ")")
+    ap.add_argument("--chunk", type=int, default=None, help="rows per engine run (driver default; not part of any "
+                    "store key)")
+    ap.add_argument("--out-root", default=None, help="stage outputs, relative to the work directory (default "
+                    "outputs/<stage>)")
+    ap.add_argument("--research-yield", action="store_true", help="research-only: before each engine run, stop with "
+                    "exit code 75 if <work-dir>/logs/gpu_hold exists or a demo-video job is queued / running (re-run to "
+                    "resume). Off by default")
+    ap.add_argument("--work-dir", default=None, help="runs root (default $SAND_STEER_HOME or XDG data dir)")
+    ap.add_argument("--dry-run", action="store_true", help="print the driver command, run nothing")
+    return ap
+
+
+def loopvec_main(argv=None) -> int:
+    from .. import qwen35 as Q, research
+    ap = loopvec_parser()
+    a, extra = ap.parse_known_args(argv)
+    if a.stage == "loopvec" and a.step not in Q.LOOPVEC_STEPS:
+        ap.error(f"argument --step: invalid choice: {a.step!r} (choose from {', '.join(Q.LOOPVEC_STEPS)})")
+    if a.chunk is not None and a.chunk < (0 if a.stage == "m08_32k" else 1):
+        raise SystemExit("--chunk must be >= 1 (m08_32k: >= 0, 0 = one run)")
+    work = paths.work_dir(a.work_dir)
+    opts: List[str] = ([] if a.stage == "loopvec" else ["--stage", a.stage]) + ["--step", a.step]
+    for flag, v in (("--chunk", a.chunk), ("--out-root", a.out_root)):
+        if v is not None:
+            opts += [flag, str(v)]
+    if a.research_yield:
+        opts.append("--research-yield")
+    return research.run("sand_steer.qwen35:loopvec_step", opts + extra, work, dry_run=a.dry_run)
 
 
 def paged35_parser() -> argparse.ArgumentParser:
